@@ -13,14 +13,14 @@
     <textarea id="output" rows="5" cols="50"></textarea>
 
     <script>
-        // 1. Эвдэрсэн текстийг Крилл болгох (Өмнөх код)
+        // 1. Ascii текстийг Крилл болгох (Өмнөх код)
         function fixMojibake(text) {
             return new TextDecoder('windows-1251').decode(
                 Uint8Array.from(text, c => c.charCodeAt(0))
             );
         }
 
-        // 2. Крилл текстийг Эвдэрсэн фонт руу буцаах
+        // 2. Крилл текстийг Ascii фонт руу буцаах
         function makeMojibake(text) {
             return Array.from(text, char => {
                 const code = char.charCodeAt(0);
