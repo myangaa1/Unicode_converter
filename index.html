@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <h3>Текст оруулах:</h3>
+    <textarea id="input" rows="5" cols="50"></textarea>
+    <br><br>
+    <!-- Хоёр өөр үйлдлийн товчлуур -->
+    <button onclick="convertToCyrillic()">Ascii -> Крилл</button>
+    <button onclick="convertToMojibake()">Крилл -> Ascii</button>
+    <br><br>
+    <h3>Үр дүн:</h3>
+    <textarea id="output" rows="5" cols="50"></textarea>
+
+    <script>
+        // 1. Эвдэрсэн текстийг Крилл болгох (Өмнөх код)
+        function fixMojibake(text) {
+            return new TextDecoder('windows-1251').decode(
+                Uint8Array.from(text, c => c.charCodeAt(0))
+            );
+        }
+
+        // 2. Крилл текстийг Эвдэрсэн фонт руу буцаах
+        function makeMojibake(text) {
+            return Array.from(text, char => {
+                const code = char.charCodeAt(0);
+                let byte = code;
+
+                // А-я хүртэлх үндсэн кирилл үсгүүдийг Windows-1251 байт руу шилжүүлэх
+                if (code >= 0x0410 && code <= 0x044F) {
+                    byte = code - 848;
+                }
+                // Монгол болон Орос тусгай үсгүүдийг тааруулах
+                else if (code === 0x0401) byte = 168; // Ё
+                else if (code === 0x0451) byte = 184; // ё
+                else if (code === 0x04E8) byte = 170; // Ө
+                else if (code === 0x04E9) byte = 186; // ө
+                else if (code === 0x04AE) byte = 175; // Ү
+                else if (code === 0x04AF) byte = 191; // ү
+
+                return String.fromCharCode(byte);
+            }).join('');
+        }
+
+        // Товчлуур дарах үед ажиллах функцууд
+        function convertToCyrillic() {
+            document.getElementById('output').value =
+                fixMojibake(document.getElementById('input').value);
+        }
+
+        function convertToMojibake() {
+            document.getElementById('output').value =
+                makeMojibake(document.getElementById('input').value);
+        }
+    </script>
+</body>
+
+</html>
